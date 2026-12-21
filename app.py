@@ -21,6 +21,7 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_response(code); self.send_header('Content-Type','application/json; charset=utf-8'); self.end_headers(); self.wfile.write(b)
     def do_GET(self):
         u=urlparse(self.path)
+        if u.path=='/healthz': return self.reply({'ok':True})
         if not u.path.startswith('/api/'):
             if u.path not in ('/','/index.html','/style.css','/app.js','/finished.mp4'): return self.reply({'error':'Not found'},404)
             return super().do_GET()
