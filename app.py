@@ -5,8 +5,8 @@ from urllib.parse import urlparse, parse_qs
 import support, news, archive, hiring, agent
 
 ROOT=Path(__file__).resolve().parent
-DATA=ROOT/'data'
-DATA.mkdir(exist_ok=True)
+DATA=Path(os.getenv('STUDIO_DATA_DIR',str(ROOT/'data')))
+DATA.mkdir(parents=True,exist_ok=True)
 def db():
     c=sqlite3.connect(DATA/'app.sqlite')
     c.row_factory=sqlite3.Row
@@ -21,14 +21,16 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_response(code); self.send_header('Content-Type','application/json; charset=utf-8'); self.end_headers(); self.wfile.write(b)
     def do_GET(self):
         u=urlparse(self.path)
-        if not u.path.startswith('/api/'): return super().do_GET()
+        if not u.path.startswith('/api/'):
+            if u.path not in ('/','/index.html','/style.css','/app.js','/finished.mp4'): return self.reply({'error':'Not found'},404)
+            return super().do_GET()
         q=parse_qs(u.query)
         try:
             if u.path=='/api/news': return self.reply(news.lookup(q.get('q',[''])[0]))
             if u.path=='/api/archive': return self.reply(archive.stats())
             if u.path=='/api/tickets':
                 with db() as c: return self.reply([dict(r) for r in c.execute('select * from tickets')])
-            if u.path=='/api/applications':
+            if u.path=='/api/applications' and not os.getenv('PORT'):
                 with db() as c: return self.reply([dict(r) for r in c.execute('select * from applications')])
             self.reply({'error':'Not found'},404)
         except Exception as e: self.reply({'error':str(e)},400)
@@ -48,5 +50,5 @@ class Handler(SimpleHTTPRequestHandler):
 
 if __name__=='__main__':
     print('Open http://localhost:8000',flush=True)
-    ThreadingHTTPServer(('127.0.0.1',int(os.getenv('PORT','8000'))),Handler).serve_forever()
+    ThreadingHTTPServer(('0.0.0.0' if os.getenv('PORT') else '127.0.0.1',int(os.getenv('PORT','8000'))),Handler).serve_forever()
 
