@@ -24,7 +24,7 @@ def answer(q):
     sources=[]; seen=set(); excerpts=[]
     for url,title,body in rows:
         if url in seen: continue
-        if sum(w in (title+' '+body).lower() for w in words)<min(2,len(words)): continue
+        if sum(w in (title+' '+body).lower() for w in words)<max(min(2,len(words)), __import__('math').ceil(len(words)*0.65)): continue
         seen.add(url); sources.append({'title':title,'url':url})
         sentences=re.split(r'(?<=[.!?])\s+',body)
         best=sorted(sentences,key=lambda s:sum(w in s.lower() for w in words),reverse=True)[:2]

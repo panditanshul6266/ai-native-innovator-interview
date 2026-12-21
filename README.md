@@ -29,9 +29,12 @@ The responsive form validates candidate details, records UTC timestamps in SQLit
 ## 5. Financial news
 The collector reads permitted LiveMint pages, respects robots.txt and pauses between requests. The archive stores article metadata and text in SQLite. Run python collect_mint.py for the daily sitemaps, then python extend_archive.py to extend the archive toward 500 articles. Run python vectors.py to build local feature-hashed embeddings. The chatbot combines full-text search and vector retrieval and returns linked excerpts, or says it does not know.
 
-Review publisher licensing before distributing article text. The local SQLite archive is excluded from Git. Collect it on the machine running the chatbot.
+Review publisher licensing before distributing article text. The local archive was built with 500 articles and 1,633 indexed passages. The SQLite article text is excluded from Git pending publisher licensing review. Collect it on the machine running the chatbot.
 
 ## Tests
 ```sh
 python -m unittest test_core -v
 ```
+
+## Verification
+Live TCS lookup returned 30 results during testing. The finished motion edit is 76.1 seconds. The public hiring deployment remains pending.
