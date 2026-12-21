@@ -1,0 +1,1 @@
+{"version":2,"builds":[{"src":"index.py","use":"@vercel/python","config":{"includeFiles":["*.py","*.html","*.css","*.js","*.mp4"]}}],"routes":[{"src":"/(.*)","dest":"/index.py"}]}
